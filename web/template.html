@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FixMate phone diagnosis</title>
+<meta name="claude:search" content="A phone-friendly troubleshooting guide for a computer that is dead, shows a black screen, or has problems. You pick the problem, answer simple yes/no questions one at a time, and get the most likely cause with safe next steps. Deep blue header with white question cards and large answer buttons, like a guided repair wizard.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@700;800&family=Red+Hat+Text:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+  --bg:light-dark(#eef1f7,#070f26);--band:#0b1f4b;--panel:light-dark(#ffffff,#0f1d42);
+  --ink:light-dark(#0b1630,#e9eefb);--mute:light-dark(#55607a,#9aa6c4);--line:light-dark(#d5dbe8,#22325e);
+  --acc:#e0115f;--blue:#2f6bff;--soft:light-dark(#e8eefc,#142552);--warn:#b3261e}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Red Hat Text",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Red Hat Display",system-ui,sans-serif;line-height:1.08;margin:0}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+header{background:var(--band);color:#fff;padding:20px 18px 64px}
+header .in,main{max-width:640px;margin:0 auto}
+.brand{font:800 15px "Red Hat Display",sans-serif;opacity:.8;display:flex;align-items:center;gap:8px}
+.brand svg{width:22px;height:22px}
+header h1{font-size:clamp(30px,8vw,44px);margin-top:14px}
+header p{margin:10px 0 0;color:#c9d4f2;max-width:34em}
+main{padding:0 14px 40px;margin-top:-44px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:18px;box-shadow:0 8px 30px rgb(11 31 75/.12)}
+.group{font:700 14px "Red Hat Text";color:var(--mute);margin:18px 4px 8px}
+.group:first-child{margin-top:0}
+.issue{display:flex;align-items:center;gap:14px;width:100%;text-align:start;background:none;border:0;border-top:1px solid var(--line);padding:14px 4px;min-height:64px}
+.group+.issue{border-top:0}
+.issue svg{flex:none;width:40px;height:40px;padding:8px;border-radius:12px;background:var(--soft);stroke:var(--blue)}
+.issue b{display:block;font-size:17px}
+.issue span{color:var(--mute);font-size:14px}
+.issue i{margin-inline-start:auto;font-style:normal;color:var(--mute);font-size:22px}
+.issue:hover b{color:var(--blue)}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px}
+.link{background:none;border:0;color:var(--blue);font-weight:700;padding:10px 0;min-height:44px}
+.count{color:var(--mute);font-size:14px}
+.bar{height:6px;background:var(--soft);border-radius:9px;overflow:hidden;margin-bottom:22px}
+.bar div{height:100%;background:var(--acc);transition:width .25s}
+.q{font-size:clamp(22px,6vw,28px);margin-bottom:24px}
+.answers{display:grid;gap:10px}
+.answers button{min-height:58px;border-radius:14px;border:2px solid var(--line);background:var(--panel);font-weight:700;font-size:18px}
+.answers button.on{border-color:var(--blue);background:var(--soft)}
+.answers button:hover{border-color:var(--blue)}
+.answers .unsure{font-weight:500;font-size:16px;color:var(--mute)}
+.alert{background:var(--warn);color:#fff;border-radius:14px;padding:14px 16px;margin-bottom:16px}
+.alert h3{font-size:18px;margin-bottom:4px}
+.label{font-weight:700;font-size:14px;color:var(--mute);margin:20px 0 6px}
+.label:first-child{margin-top:0}
+.cause{font-size:clamp(26px,7vw,34px);color:var(--acc)}
+.pct{color:var(--mute);margin-top:4px}
+.next{font-size:17px;margin:0}
+.rows{display:grid;gap:10px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) 42px;gap:4px 10px;align-items:center;font-size:15px}
+.row .track{grid-column:1/-1;height:10px;background:var(--soft);border-radius:9px;overflow:hidden}
+.row .track div{height:100%;background:var(--line)}
+.row.win .track div{background:var(--acc)}
+.row em{font-style:normal;text-align:end;color:var(--mute)}
+ul{margin:0;padding-inline-start:20px}
+li{margin:4px 0}
+.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+.btn{min-height:48px;padding:0 20px;border-radius:12px;border:0;background:var(--blue);color:#fff;font-weight:700}
+.btn.ghost{background:var(--soft);color:var(--ink)}
+.note{color:var(--mute);font-size:13px;margin:16px 4px 0}
+@media(prefers-reduced-motion:reduce){.bar div{transition:none}}
+</style>
+</head>
+<body>
+<header><div class="in">
+  <div class="brand"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/></svg>FixMate</div>
+  <h1 id="title">What's wrong with your computer?</h1>
+  <p id="sub">Your computer doesn't need to work for this. Answer a few simple questions on your phone and FixMate will tell you the most likely cause and what to do next.</p>
+</div></header>
+<main><div class="card" id="app" aria-live="polite"></div>
+<p class="note">Estimates are based on your answers and simple illustrative rules, not a physical inspection. Nothing you enter leaves this page.</p>
+</main>
+<script>
+{
+const PROBLEMS = /*PROBLEMS_JSON*/;
+const GROUPS = [
+  ["My computer won't work", ["no_power", "no_display", "startup"]],
+  ["It works, but there's a problem", ["slow", "overheating", "battery", "internet"]],
+];
+const BLURB = {
+  no_power: "Nothing happens when I press the power button",
+  no_display: "Lights or fans come on, but the screen stays black",
+  startup: "Windows is stuck, slow to start or keeps restarting",
+  slow: "Everything takes too long",
+  overheating: "It gets hot or the fan is loud",
+  battery: "Won't charge or drains fast",
+  internet: "Wi-Fi or websites won't work",
+};
+const ICON = {
+  no_power: '<path d="M12 3v8"/><path d="M6.3 7.3a8 8 0 1 0 11.4 0"/>',
+  no_display: '<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/>',
+  startup: '<path d="M20 12a8 8 0 1 1-2.3-5.7"/><path d="M20 4v5h-5"/>',
+  slow: '<path d="M4 16a8 8 0 1 1 16 0"/><path d="M12 16l-4-5"/>',
+  overheating: '<path d="M10 14V5a2 2 0 1 1 4 0v9a4 4 0 1 1-4 0z"/>',
+  battery: '<rect x="3" y="7" width="16" height="10" rx="2"/><path d="M22 11v2M7 10v4"/>',
+  internet: '<path d="M2 9a15 15 0 0 1 20 0M5 12.5a10 10 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0"/><circle cx="12" cy="19" r="1"/>',
+};
+const app = document.getElementById("app");
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let state = {key: null, i: 0, answers: {}};
+
+// Same logic as fixmate/core/diagnostic_engine.py
+function diagnose(p, answers) {
+  const scores = Object.entries(p.causes).map(([name, d]) => {
+    let s = d.prior;
+    for (const [q, a] of Object.entries(answers)) {
+      if (a === null || a === undefined) continue;
+      const [yes, no] = d.likelihoods[q];
+      s *= a ? yes : no;
+    }
+    return [name, s];
+  });
+  const total = scores.reduce((t, [, s]) => t + s, 0);
+  const ranked = (total > 0 ? scores.map(([n, s]) => [n, s / total])
+                            : Object.entries(p.causes).map(([n, d]) => [n, d.prior]))
+                 .sort((a, b) => b[1] - a[1]);
+  const rules = (p.rules || []).filter(r => Object.entries(r.when).every(([q, v]) => answers[q] === v)).map(r => r.message);
+  const safety = rules.some(m => m.includes("SAFETY ALERT"));
+  const top = ranked[0][0];
+  const rec = safety ? (p.safety_action || "Stop using and charging the device and seek professional service. Do not press, puncture or attempt to remove a swollen battery.") : p.actions[top];
+  return {ranked, rules: rules.filter(m => !m.includes("SAFETY ALERT")), safety, safetyMsg: rules.find(m => m.includes("SAFETY ALERT")), top, rec};
+}
+
+function render() {
+  window.claude?.hot?.snapshot?.(() => state);
+  const p = state.key && PROBLEMS[state.key];
+  if (!p) return renderPick();
+  const qs = Object.keys(p.questions);
+  if (state.i < qs.length) return renderQuestion(p, qs);
+  renderResult(p, qs);
+}
+
+function renderPick() {
+  app.innerHTML = GROUPS.map(([label, keys]) =>
+    `<div class="group">${label}</div>` + keys.filter(k => PROBLEMS[k]).map(k => `
+      <button class="issue" data-key="${k}">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICON[k] || ICON.startup}</svg>
+        <div><b>${esc(PROBLEMS[k].title)}</b><span>${esc(BLURB[k] || "")}</span></div><i aria-hidden="true">›</i>
+      </button>`).join("")).join("");
+}
+
+function renderQuestion(p, qs) {
+  const q = qs[state.i], cur = state.answers[q];
+  const opt = (label, val, cls = "") =>
+    `<button class="${cls}${cur === val && q in state.answers ? " on" : ""}" data-answer="${val}">${label}</button>`;
+  app.innerHTML = `
+    <div class="top"><button class="link" data-back>‹ Back</button>
+      <span class="count">Question ${state.i + 1} of ${qs.length}</span></div>
+    <div class="bar"><div style="width:${(state.i / qs.length) * 100}%"></div></div>
+    <h2 class="q">${esc(p.questions[q])}</h2>
+    <div class="answers">${opt("Yes", true)}${opt("No", false)}${opt("I'm not sure", null, "unsure")}</div>`;
+}
+
+function renderResult(p, qs) {
+  const answers = Object.fromEntries(qs.map(q => [q, q in state.answers ? state.answers[q] : null]));
+  const r = diagnose(p, answers);
+  const pct = x => Math.round(x * 100);
+  app.innerHTML = `
+    ${r.safety ? `<div class="alert"><h3>Safety first</h3>${esc(r.rec)}</div>` : ""}
+    <div class="label">Most likely cause</div>
+    <h2 class="cause">${esc(r.top)}</h2>
+    <div class="pct">About ${pct(r.ranked[0][1])}% likely, based on your answers</div>
+    ${r.safety ? "" : `<div class="label">What to do next</div><p class="next">${esc(r.rec)}</p>`}
+    <div class="label">All possible causes</div>
+    <div class="rows">${r.ranked.map(([n, x], i) => `
+      <div class="row${i === 0 ? " win" : ""}"><span>${esc(n)}</span><em>${pct(x)}%</em>
+        <div class="track"><div style="width:${Math.max(2, pct(x))}%"></div></div></div>`).join("")}</div>
+    ${r.rules.length ? `<div class="label">What FixMate noticed</div><ul>${r.rules.map(m => `<li>${esc(m)}</li>`).join("")}</ul>` : ""}
+    <div class="actions">
+      <button class="btn" data-copy>Copy for a technician</button>
+      <button class="btn ghost" data-restart>Check another problem</button>
+    </div>
+    <div class="note" id="copied" role="status"></div>`;
+  app.querySelector("[data-copy]").onclick = async () => {
+    const yn = v => v === true ? "Yes" : v === false ? "No" : "Not sure";
+    const text = [`FixMate diagnosis: ${p.title}`, "", ...qs.map(q => `- ${p.questions[q]} ${yn(answers[q])}`), "",
+      `Most likely cause: ${r.top} (about ${pct(r.ranked[0][1])}%)`, `Suggested next step: ${r.rec}`].join("\n");
+    const out = document.getElementById("copied");
+    try { await navigator.clipboard.writeText(text); out.textContent = "Copied. Paste it into a message to your technician or friend."; }
+    catch { out.textContent = "Copying isn't allowed here. Take a screenshot of this page instead."; }
+  };
+}
+
+app.addEventListener("click", e => {
+  const b = e.target.closest("button");
+  if (!b) return;
+  if (b.dataset.key) { state = {key: b.dataset.key, i: 0, answers: {}}; }
+  else if ("answer" in b.dataset) {
+    const qs = Object.keys(PROBLEMS[state.key].questions);
+    state.answers[qs[state.i]] = b.dataset.answer === "null" ? null : b.dataset.answer === "true";
+    state.i++;
+  }
+  else if ("back" in b.dataset) { if (state.i > 0) state.i--; else state = {key: null, i: 0, answers: {}}; }
+  else if ("restart" in b.dataset) { state = {key: null, i: 0, answers: {}}; }
+  else return;
+  render();
+  app.scrollIntoView({block: "nearest", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth"});
+});
+
+const start = d => { if (d && d.key in PROBLEMS) state = {key: d.key, i: d.i | 0, answers: d.answers || {}}; render(); };
+window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
+}
+</script>
+</body>
+</html>

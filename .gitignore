@@ -1,19 +1,33 @@
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
 .venv/
 venv/
-__pycache__/
-.pytest_cache/
-*.py[cod]
+
+# Environment and secrets
 .env
 .env.*
 !.env.example
-data/*.db
-dist/
-build/
-*.spec
-.DS_Store
-.env
 api_key.txt
-.venv/
-__pycache__/
-*.pyc
-.pytest_cache/
+
+# Database
+data/*.db
+*.sqlite
+*.sqlite3
+
+# Build files
+build/
+dist/
+*.spec
+
+# Temporary files
+*.bak
+*.before-ai
+Untitled-*.py
+
+# OS files
+.DS_Store
+Thumbs.db
+
+*.before-live
