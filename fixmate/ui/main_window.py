@@ -3,8 +3,12 @@ from PySide6.QtWidgets import (
     QMainWindow, QWidget, QVBoxLayout, QHBoxLayout, QLabel, QPushButton,
     QTabWidget, QFrame, QGridLayout, QComboBox, QFormLayout, QCheckBox,
     QScrollArea, QMessageBox, QTextEdit, QGroupBox, QApplication,
-    QFileDialog, QSizePolicy, QButtonGroup
+    QFileDialog, QSizePolicy, QButtonGroup, QDialog, QTableWidget,
+    QTableWidgetItem, QHeaderView
 )
+
+import psutil
+
 from pathlib import Path
 from PySide6.QtCore import Qt, QThread, Signal, QSizeF, QTimer
 from PySide6.QtGui import QPdfWriter, QPageSize, QTextDocument
@@ -215,6 +219,124 @@ class MainWindow(QMainWindow):
         self.setCentralWidget(tabs)
         self.tabs = tabs
 
+    def show_software_health(self):
+        dialog = QDialog(self)
+        dialog.setWindowTitle("FixMate AI - Software Health")
+        dialog.resize(850, 550)
+
+        layout = QVBoxLayout(dialog)
+
+        title = QLabel("Running Applications Monitor")
+        title.setStyleSheet(
+            "font-size: 20px; font-weight: bold; color: #60a5fa;"
+        )
+        layout.addWidget(title)
+
+        info = QLabel(
+            "Monitor running processes, CPU usage and memory consumption."
+        )
+        layout.addWidget(info)
+
+        warning = QLabel("Checking application health...")
+        warning.setStyleSheet("color: #f59e0b; padding: 8px;")
+        layout.addWidget(warning)
+
+        table = QTableWidget()
+        table.setColumnCount(4)
+        table.setHorizontalHeaderLabels([
+            "Application",
+            "Process ID",
+            "CPU Usage",
+            "RAM Usage (MB)"
+        ])
+
+        table.horizontalHeader().setSectionResizeMode(
+            QHeaderView.ResizeMode.Stretch
+        )
+
+        table.setEditTriggers(
+            QTableWidget.EditTrigger.NoEditTriggers
+        )
+
+        layout.addWidget(table)
+
+        def refresh_processes():
+            processes = []
+
+            for process in psutil.process_iter(
+                ["pid", "name", "memory_info"]
+            ):
+                try:
+                    info = process.info
+                    cpu = process.cpu_percent(interval=None)
+                    memory = info["memory_info"].rss / (1024 * 1024)
+
+                    processes.append((
+                        info["name"] or "Unknown",
+                        info["pid"],
+                        cpu,
+                        memory
+                    ))
+
+                except (
+                    psutil.NoSuchProcess,
+                    psutil.AccessDenied,
+                    psutil.ZombieProcess
+                ):
+                    continue
+
+            processes.sort(
+                key=lambda item: item[3],
+                reverse=True
+            )
+
+            table.setSortingEnabled(False)
+            table.setRowCount(len(processes))
+
+            high_usage = 0
+
+            for row, process in enumerate(processes):
+                name, pid, cpu, memory = process
+
+                if cpu >= 50 or memory >= 500:
+                    high_usage += 1
+
+                values = [
+                    name,
+                    str(pid),
+                    f"{cpu:.1f}%",
+                    f"{memory:.1f}"
+                ]
+
+                for col, value in enumerate(values):
+                    table.setItem(
+                        row,
+                        col,
+                        QTableWidgetItem(value)
+                    )
+
+            warning.setText(
+                f"Running processes: {len(processes)} | "
+                f"High resource usage: {high_usage}"
+            )
+
+            table.setSortingEnabled(True)
+
+        refresh_button = QPushButton("Refresh Processes")
+        refresh_button.clicked.connect(refresh_processes)
+        layout.addWidget(refresh_button)
+
+        close_button = QPushButton("Close")
+        close_button.clicked.connect(dialog.accept)
+        layout.addWidget(close_button)
+
+        timer = QTimer(dialog)
+        timer.timeout.connect(refresh_processes)
+        timer.start(3000)
+
+        refresh_processes()
+        dialog.exec()
+
     def _panel(self, title):
         frame = QFrame()
         frame.setObjectName("panel")
@@ -301,14 +423,7 @@ class MainWindow(QMainWindow):
         )
         software_button.setObjectName("bigButtonAlt")
         software_button.setMinimumHeight(115)
-        software_button.clicked.connect(
-            lambda: QMessageBox.information(
-                self,
-                "Software Health",
-                "Software Health Monitoring is planned "
-                "for the next development stage."
-            )
-        )
+        software_button.clicked.connect(self.show_software_health)
 
         reports_button = QPushButton(
             "MY REPORTS\n\n"
